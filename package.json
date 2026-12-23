@@ -2,6 +2,28 @@
   "name": "button-fling",
   "description": "Small buttons, big trouble.",
   "private": true,
-  "version": "0.0.0",
-  "type": "module"
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "test": "node --test tests/*.test.mjs",
+    "solve": "node scripts/solve.mjs",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "artwork": "node scripts/artwork.mjs",
+    "startup": "python3 scripts/startup-images.py > /dev/null"
+  },
+  "dependencies": {
+    "@dimforge/rapier2d-deterministic-compat": "^0.21.0",
+    "@fontsource-variable/grandstander": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.5"
+  }
 }
