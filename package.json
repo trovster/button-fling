@@ -1,0 +1,7 @@
+{
+  "name": "button-fling",
+  "description": "Small buttons, big trouble.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module"
+}
