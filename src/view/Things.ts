@@ -1,6 +1,7 @@
 import { BoxGeometry, CanvasTexture, CapsuleGeometry, CylinderGeometry, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Quaternion, SRGBColorSpace, TorusGeometry, Vector3 } from 'three'
 import type { Material, MeshStandardMaterial } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { hash, lerp } from '../sim/Noise.ts'
 import { BUTTONS, PIECES, cosine, sine } from '../sim/Pieces.ts'
 import type { Button, Kind } from '../sim/Pieces.ts'
@@ -130,11 +131,22 @@ const NODES = 34
 /** The yarn between Spool and a button: a chain of points that sags, lies on the ground, and snaps straight when it's tugged. */
 export class Yarn {
   readonly mesh = new InstancedMesh(new CylinderGeometry(0.075, 0.075, 1, 7).rotateZ(Math.PI / 2), cloth('cord', YARN, 3, 0.25), NODES - 1)
+  /** Arrowheads that run back along it to Spool, whenever it can be tugged. */
+  readonly arrows = new InstancedMesh(mergeGeometries([-1, 1].map(k => new CapsuleGeometry(0.13, 0.62, 3, 8).rotateZ(-k * Math.PI / 4).translate(0, k * 0.21, 0)))!, hard('#fff8e6', 0.9, 0, 0.6), 24)
   private at = Array.from({ length: NODES }, () => ({ x: 0, y: 0, px: 0, py: 0 }))
   private long = 0
-  constructor() { this.mesh.instanceMatrix.setUsage(DynamicDrawUsage); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.visible = false }
+  constructor() { this.arrows.frustumCulled = false; this.arrows.count = 0; this.mesh.instanceMatrix.setUsage(DynamicDrawUsage); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.visible = false }
   start(x: number, y: number) { for (const n of this.at) Object.assign(n, { x, y, px: x, py: y }); this.long = 0; this.mesh.visible = true }
   stop() { this.mesh.visible = false }
+  /** `time` moves the arrows along. Without it, there are none. */
+  point(time?: number) {
+    const { arrows, at } = this, end = NODES - 1, gap = 2.3; let n = 0
+    if (time !== undefined) for (let d = 0.9 + time * 5 % gap; d < this.long - 1.5 && n < arrows.instanceMatrix.count; d += gap) {
+      const f = (1 - d / this.long) * end, i = Math.floor(f), a = at[i]!, b = at[i + 1]!
+      arrows.setMatrixAt(n++, m.compose(p.set(lerp(a.x, b.x, f - i), Math.max(0.5, lerp(a.y, b.y, f - i)), 1.45), q.setFromAxisAngle(OUT, Math.atan2(b.y - a.y, b.x - a.x)), s.setScalar(1)))
+    }
+    arrows.count = n; arrows.instanceMatrix.needsUpdate = true
+  }
   update(from: { x: number; y: number }, to: { x: number; y: number }, taut: boolean, pull: number, dt: number) {
     if (!this.mesh.visible || !dt) return
     const { at } = this, end = NODES - 1, direct = Math.sqrt((to.x - from.x) ** 2 + (to.y - from.y) ** 2)

@@ -6,7 +6,7 @@
 
 A game of knocking things down, built with three.js and the [Rapier](https://rapier.rs) physics engine. Moths have moved into buildings made of rulers, cotton reels and matchboxes. Spool, a cotton reel robot with one big eye and a tin cannon, would like them to leave. No moth is hurt: a good jolt and it flies off in a huff.
 
-**Every button is on yarn, so you can tug it back.** Once a button has touched something, press again. It comes back with a jerk and drags whatever is in its way. Some levels can't be done without it.
+**Every button is on yarn, so you can tug it back.** Once a button has touched something, **Tug!** appears and arrows run back along the yarn: press anywhere. It comes back with a jerk and drags whatever is in its way. Some levels can't be done without it.
 
 There are 24 levels in four places: the garden, the sewing table, the washing line, where things hang and swing, and the Moon, where everything takes its time.
 

@@ -105,7 +105,7 @@ export class Game {
     this.ui = Object.fromEntries(IDS.map(id => [id, document.getElementById(id)!])) as typeof this.ui
     const canvas = app.querySelector('canvas')!
     this.stage = new Stage(canvas); this.stage.sky.up = 1
-    this.stage.scene.add(this.spool.root, this.yarn.mesh, this.aimed.mesh, this.trail.mesh, this.effects.root, this.flown, this.guest, ...this.waiting.map(w => w.root))
+    this.stage.scene.add(this.spool.root, this.yarn.mesh, this.yarn.arrows, this.aimed.mesh, this.trail.mesh, this.effects.root, this.flown, this.guest, ...this.waiting.map(w => w.root))
 
     this.input = new Input(this.ui.field, {
       press: () => this.press(),
@@ -339,9 +339,17 @@ export class Game {
   /** Makes one of the buttons look like a certain one. */
   private wear(root: typeof this.flown, kind: 'small' | 'coat', nth: number) { root.clear(); root.add(button(kind, nth)) }
 
+  /** Whether a press would tug the button back. */
+  private get loose() { const { shot } = this.round.yard; return this.state === 'playing' && !this.auto && this.round.state === 'play' && !!shot && shot.touched >= 0 && shot.tugged < 0 }
+  /** Nobody has won the first level yet. */
+  private get novice() { return this.level.id === '1-1' && !this.stars['1-1'] }
+  /** The first button ever stops just after it lands, until it has been tugged, so that nobody misses it. */
+  private get waits() { const { used, yard: { shot } } = this.round; return this.loose && this.novice && used === 1 && shot!.age - shot!.touched >= 0.4 / STEP }
+
   private play(dt: number) {
     const { round } = this; this.played += dt; this.owed += dt
     while (this.owed >= STEP) {
+      if (this.waits) { this.owed = 0; break }
       this.owed -= STEP
       if (this.auto && this.state === 'playing') this.perform()
       round.step(); this.things.sync()
@@ -446,11 +454,11 @@ export class Game {
     })
   }
   private hint() {
-    const touch = this.app.classList.contains('touch'), { round, aim, state } = this, { shot } = round.yard, first = this.level.id === '1-1' && !this.stars['1-1'], learn = state === 'playing' && !this.auto && round.state === 'play'
+    const touch = this.app.classList.contains('touch'), { round, aim, state } = this, { shot } = round.yard, first = this.novice, learn = state === 'playing' && !this.auto && round.state === 'play'
     const text = !learn ? '' : this.level.id === '2-4' && !this.stars['2-4'] && !shot && round.used < 2 ? 'Fling over the tins, then tug it back' : !first ? ''
-      : shot ? (shot.touched >= 0 && shot.tugged < 0 ? (touch ? 'Tap to tug it back!' : 'Click or press Space to tug it back!') : '') : this.played < PEEK ? '' : aim.pull > 0 ? 'Let go to fling' : touch ? 'Pull back anywhere, then let go' : aim.keys ? 'Space to fling' : 'Drag back and let go, or use the arrow keys and Space'
+      : shot ? (this.loose ? (touch ? 'Tap to pull it back to Spool' : 'Click or press Space to pull it back to Spool') : '') : this.played < PEEK ? '' : aim.pull > 0 ? 'Let go to fling' : touch ? 'Pull back anywhere, then let go' : aim.keys ? 'Space to fling' : 'Drag back and let go, or use the arrow keys and Space'
     if (this.ui.hint.textContent !== text) this.ui.hint.textContent = text
-    this.ui.hint.toggleAttribute('data-show', !!text)
+    this.ui.hint.toggleAttribute('data-show', !!text); this.ui.tug.toggleAttribute('data-show', this.loose); this.yarn.point(this.loose ? this.calm.matches ? 0 : this.time : undefined)
   }
 
   dispose() {
@@ -460,7 +468,7 @@ export class Game {
 }
 /** Where the title is seen from: on its side, and held upright. */
 const WIDE = { from: new Vector3(-3.4, 3.6, 14), to: new Vector3(6.4, 3.9, 0) }, UPRIGHT = { from: new Vector3(-1, 3.9, 21), to: new Vector3(2.3, 3.1, 0) }
-const IDS = ['field', 'go', 'which', 'places', 'total', 'name', 'left', 'toast', 'hint', 'end', 'medal', 'told', 'onward', 'again', 'mute', 'resume', 'wipe'] as const
+const IDS = ['field', 'go', 'which', 'places', 'total', 'name', 'left', 'toast', 'hint', 'tug', 'end', 'medal', 'told', 'onward', 'again', 'mute', 'resume', 'wipe'] as const
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`
 /** Three stars, of which this many are sewn on. */
 const star = (n: number) => [0, 1, 2].map(i => `<svg${i < n ? ' data-got' : ''} aria-hidden="true"><use href="#i-star"/></svg>`).join('')

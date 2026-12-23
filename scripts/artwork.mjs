@@ -68,9 +68,9 @@ try {
     const { tip } = spool, at = game.flown.position; yarn.start(tip.x + X, tip.y); for (let i = 0; i < 50; i++) yarn.update({ x: tip.x + X, y: tip.y }, { x: at.x, y: at.y }, false, 9, 1 / 60)
     camera.fov = 26; camera.position.set(19.4, 6.6, 26.6); camera.lookAt(19.4, 4.35, 0); camera.updateProjectionMatrix(); stage.shine(19.4, 5, 30); render.call(stage, 1)
     const logo = document.querySelector('.logo').cloneNode(); logo.className = ''
-    logo.style.cssText = 'position:absolute;z-index:8;left:26px;top:12px;width:530px;height:auto;filter:drop-shadow(0 8px 14px rgb(44 10 20 / 0.5))'
+    logo.style.cssText = 'position:absolute;z-index:8;left:24px;top:14px;width:510px;height:auto;filter:drop-shadow(0 8px 14px rgb(44 10 20 / 0.5))'
     const line = document.createElement('p'); line.textContent = 'Small buttons, big trouble.'
-    line.style.cssText = 'position:absolute;z-index:8;left:330px;right:0;bottom:16px;margin:0;text-align:center;color:#fff;font-size:55px;line-height:1;font-weight:800;text-shadow:0 3px 0 rgb(44 10 20 / 0.8),0 0 18px rgb(44 10 20 / 0.8)'
+    line.style.cssText = 'position:absolute;z-index:8;left:330px;right:0;bottom:18px;margin:0;text-align:center;color:#fff;font-size:44px;line-height:1;font-weight:800;text-shadow:0 3px 0 rgb(44 10 20 / 0.8),0 0 18px rgb(44 10 20 / 0.8)'
     game.app.append(logo, line)
   })()`)
   await sleep(300)

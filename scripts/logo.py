@@ -1,4 +1,4 @@
-"""The logo: stuffed letters sewn to a cream backing, with a button on a length of yarn that has just knocked the N over.
+"""The logo: stuffed letters sewn to a cream backing, with a button that has just knocked the N over.
 blender -b --factory-startup --python-exit-code 1 -P scripts/logo.py -- <Grandstander 700 as a .ttf> [width] -> brand/logo.png
 docs/artwork.md says how to make the .ttf from the npm package."""
 import math
@@ -90,7 +90,7 @@ def stitches(points, z, long, gap, thick, closed=True):
     """Running stitches along a line of points."""
     pts = points + ([points[0]] if closed else [])
     lengths = [(b - a).length for a, b in zip(pts, pts[1:])]
-    total = sum(lengths); count = max(3, round(total / (long + gap)))
+    total = sum(lengths); count = max(3 if closed else 1, round(total / (long + gap)))
     for s in ((i + 0.5) * total / count for i in range(count)):
         for (a, b), k in zip(zip(pts, pts[1:]), lengths):
             if s <= k:
@@ -124,6 +124,18 @@ def outline(o):
     return max(loops, key=size)
 
 
+def inset(loop, by):
+    """The same line, further in. Blender's own offset crosses itself in the notches of an N."""
+    pts = [p for p, before in zip(loop, loop[-1:] + loop) if (p - before).length > 1e-4]
+    way = 1 if sum(a.x * b.y - b.x * a.y for a, b in zip(pts, pts[1:] + pts[:1])) > 0 else -1
+    out = []
+    for a, p, b in zip(pts[-1:] + pts, pts, pts[1:] + pts[:1]):
+        u, v = (p - a).normalized(), (b - p).normalized()
+        n, m = Vector((-u.y, u.x, 0)) * way, Vector((-v.y, v.x, 0)) * way
+        out.append(p + (n + m) * by / max(1 + n.dot(m), 0.35))
+    return out
+
+
 CREAM, RED = '#fff0d2', '#ec2440'
 thread = felt('#fffaf0', 2, bump=0.4)
 backing = felt('#fffaf0', 0.5, bump=0.6)
@@ -142,10 +154,18 @@ def flat(points, z, depth, soft, material):
 def letter(char, size, x, y, spin, material, shear, z=0.0):
     at = Vector((x, y, z))
     text(char, size, 0.14, 0.05, 0.07, spin, at + Vector((0, 0, -0.16)), backing, shear=shear)
-    text(char, size, -0.045, 0.07, 0.1, spin, at + Vector((0, 0, 0.12)), material, shear=shear)
-    line = text(char, size, -0.05, 0, 0, spin, at, shear=shear)
-    points = outline(line); bpy.data.objects.remove(line)
-    stitches(points, z + 0.3, 0.14, 0.1, 0.024)
+    soft = 0.028 if char == 'B' else 0.07  # a round edge sticks out of a sharp notch
+    text(char, size, 0, 0.17 - soft, soft, spin, at + Vector((0, 0, 0.12)), material, shear=shear)
+    line = text(char, size, 0, 0, 0, spin, at, shear=shear)
+    points = inset(outline(line), 0.06); n = len(points); bpy.data.objects.remove(line)
+    # Each side is sewn by itself, so that no stitches cross in a corner.
+    corners = [i for i in range(n) if (points[i] - points[i - 1]).angle(points[(i + 1) % n] - points[i], 0) > 0.6]
+    if not corners:
+        return stitches(points, z + 0.3, 0.14, 0.1, 0.024)
+    for a, b in zip(corners, corners[1:] + [corners[0] + n]):
+        side = [points[i % n] for i in range(a, b + 1)]
+        if sum((q - p).length for p, q in zip(side, side[1:])) > 0.2:
+            stitches(side, z + 0.3, 0.14, 0.1, 0.024, False)
 
 
 def width(char, size):
@@ -175,7 +195,7 @@ def wire(points, r, material):
     d.materials.append(material); scene.collection.objects.link(bpy.data.objects.new('wire', d))
 
 
-red, yarn = felt(RED, 0.7), felt('#ff3a4c', 1.6, 'cord')
+red = felt(RED, 0.7)
 berry = felt('#5a1f2a', 2, bump=0.4)
 
 # BUTTON, with a real one for its O. It has just landed, so the N is on its way over.
@@ -186,6 +206,7 @@ for i, c in enumerate('BUTT'):
     w = width(c, SIZE); at = x + w / 2
     letter(c, SIZE, at, 0.5 - 0.012 * at * at, -0.024 * at + (0.04 if i % 2 else -0.04), colours[i], 0, 0.04 * (i % 2))
     x += w + GAP
+ball((-3.98, 1.17, -0.1), (0.27, 0.27, 0.07), backing)  # behind the notch of the B, where its backing has a nick
 R = 1.02
 OX, OY = x + R + 0.02, 1.4
 letter('N', SIZE, OX + R + 0.98, 0.3, -0.24, felt('#f0597f', 0.7), 0, 0.05)
@@ -214,17 +235,14 @@ for a in (0.3, 0.3 + math.pi / 2):
     dx, dy = math.cos(a + math.pi / 4), math.sin(a + math.pi / 4)
     for k in (-1, 1):
         ball((OX + dx * 0.3 * k, OY + dy * 0.3 * k, 0.37), (0.13, 0.13, 0.05), shiny('#5a2a10', 0.6))
-    wire([(OX - dx * 0.31, OY - dy * 0.31, 0.3), (OX - dx * 0.24, OY - dy * 0.24, 0.5), (OX + dx * 0.24, OY + dy * 0.24, 0.52), (OX + dx * 0.31, OY + dy * 0.31, 0.3)], 0.062, yarn)
+    wire([(OX - dx * 0.31, OY - dy * 0.31, 0.3), (OX - dx * 0.24, OY - dy * 0.24, 0.5), (OX + dx * 0.24, OY + dy * 0.24, 0.52), (OX + dx * 0.31, OY + dy * 0.31, 0.3)], 0.062, thread)
 
 # FLING, in a hurry.
 x = -4.3
 for i, c in enumerate('FLING'):
     w = width(c, 3.55); at = x + w / 2
-    letter(c, 3.55, at, -2.14, -0.09 if c == 'G' else 0, red, 0.18, 0.04 * (i % 2))
+    letter(c, 3.55, at, -2.14, 0.03 if c == 'G' else 0, red, 0.18, 0.04 * (i % 2))
     x += w + 0.34
-
-# The yarn it's on: up from the strip, over the top, and down into the button.
-wire([(-4.4, -2.75, 0.3), (-5.5, -2.7, 0.4), (-5.62, -1.2, 0.4), (-5.55, 0.9, 0.3), (-5.35, 2.6, 0.2), (-3.6, 3.22, 0.2), (-0.8, 3.3, 0.2), (OX - 1.3, 3.05, 0.4), (OX - 0.35, 2.5, 0.8), (OX - 0.1, OY + 0.3, 0.75), (OX, OY, 0.5)], 0.105, yarn)
 
 # The rest of the name, on a strip of felt.
 strip = [(-4.95, -2.26), (4.95, -2.26), (4.62, -2.73), (4.95, -3.2), (-4.95, -3.2)]
@@ -241,8 +259,8 @@ for kind, place, size, power, color in (('AREA', (-7, 9, 13), 5, 4300, '#ffe9c8'
     o.rotation_euler = (Vector((0, -0.4, 0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
 scene.world = bpy.data.worlds.new('room'); scene.world.use_nodes = True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value = (0.32, 0.34, 0.45, 1); scene.world.node_tree.nodes['Background'].inputs[1].default_value = 0.6
-cam = bpy.data.cameras.new('camera'); cam.type, cam.ortho_scale = 'ORTHO', 11.4
-o = bpy.data.objects.new('camera', cam); o.location = (0, 0.0, 20); scene.collection.objects.link(o); scene.camera = o
+cam = bpy.data.cameras.new('camera'); cam.type, cam.ortho_scale = 'ORTHO', 11.0
+o = bpy.data.objects.new('camera', cam); o.location = (0, -0.18, 20); scene.collection.objects.link(o); scene.camera = o
 
 scene.render.engine = 'CYCLES'
 prefs = bpy.context.preferences.addons['cycles'].preferences
