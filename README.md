@@ -1,6 +1,6 @@
-# Button Fling: A Flingin' Good Yarn
-
 ![Button Fling: A Flingin' Good Yarn. Small buttons, big trouble.](public/assets/img/og-image.jpg)
+
+# Button Fling: A Flingin' Good Yarn
 
 > **Small buttons, big trouble.**
 
