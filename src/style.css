@@ -126,12 +126,12 @@ h2 { font-size: 34px; font-weight: 800; line-height: 1.1; color: #c0213a; }
 #told { margin: 6px 0 16px; }
 
 /* Levels: a card of six buttons for each place. */
-#levels .card { width: min(100%, 660px); padding: 18px 20px 20px; }
+#levels .card { width: min(100%, 660px); padding: 18px 20px 20px; display: flex; flex-direction: column; overflow: hidden; }
 #levels header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 #levels header .small { margin: 0 0 0 auto; width: auto; min-height: 44px; }
 .total { display: flex; align-items: center; gap: 5px; padding-top: 4px; }
 .total svg { width: 26px; height: 26px; margin-top: -5px; color: var(--gold); filter: drop-shadow(0 1px 0 rgb(120 60 0 / 0.75)); }
-#places { display: grid; gap: 10px; touch-action: pan-y; }
+#places { display: grid; gap: 10px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .place { padding: 7px 10px 9px; border-radius: 16px; background: var(--strip) var(--weave, var(--felt)) 0 0 / 160px; background-blend-mode: soft-light; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25); }
 .place[data-place='1'] { --strip: #7fb63c; }
 .place[data-place='2'] { --strip: #b8783f; --weave: var(--wood); }
