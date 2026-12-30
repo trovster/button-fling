@@ -6,7 +6,7 @@
 
 [![Play Button Fling: A Flingin' Good Yarn](play-the-game.svg)](https://button-fling.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/button-fling/)
+[Find out more](https://games.trovster.com/sewniverse/button-fling/)
 
 A game of knocking things down, built with three.js and the [Rapier](https://rapier.rs) physics engine. Moths have moved into buildings made of rulers, cotton reels and matchboxes. Spool, a cotton reel robot with one big eye and a tin cannon, would like them to leave. No moth is hurt: a good jolt and it flies off in a huff.
 
